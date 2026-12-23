@@ -68,5 +68,6 @@ visibility:()=>grid(L("You decide who opens each artifact","Tú decides quién a
  L("Any artifact can also have an expiry date.","Cualquier artifact puede tener también fecha de caducidad."))
 };
 document.documentElement.lang=es?"es":"en";
-m.innerHTML=scenes[q.get("scene")||"cover"]();
+const pick=Object.entries(scenes).find(([name])=>name===q.get("scene"))||Object.entries(scenes)[0];
+m.innerHTML=pick[1]();
 </script></body></html>
