@@ -1,110 +1,77 @@
+![Artiline: deliver AI artifacts to your clients with one link that never changes](docs/img/cover.png)
+
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
+<p align="center">
+  <a href="https://github.com/aurora33labs/artiline/actions/workflows/ci.yml"><img src="https://github.com/aurora33labs/artiline/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-FSL--1.1--ALv2-blue.svg" alt="License: FSL-1.1-ALv2"></a>
+</p>
+
+<p align="center"><a href="https://ko-fi.com/aurora33"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support us on Ko-fi" height="36"></a></p>
+
 # Artiline
 
-[![CI](https://github.com/aurora33labs/artiline/actions/workflows/ci.yml/badge.svg)](https://github.com/aurora33labs/artiline/actions/workflows/ci.yml)
-[![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-blue.svg)](./LICENSE)
+Deliver what you make with AI (HTML pages, Markdown documents, code) to your clients with a link that stays the same when you publish a new version. Clients open it in the browser and comment, with no account needed.
 
-Open-core SaaS for creative agencies to deliver AI artifacts to clients — with
-versioning, persistent URLs, password gating, tracking, and white-label.
+![How it works: create, share, review and update on the same link](docs/img/how-it-works.png)
 
-Developed by [aurora33.org](https://aurora33.org).
+## Install it with a prompt
 
-## Stack
+Paste this into an AI agent that can run commands on your computer (Claude Code, Codex, Gemini CLI…):
 
-- Next.js 16 (App Router, Server Actions, RSC)
-- React 19, strict TypeScript
-- Tailwind CSS v4 + shadcn/ui (Radix)
-- PostgreSQL 16 + Drizzle ORM
-- Auth.js v5 (magic link via Resend)
-- Cloudflare R2 (S3 SDK) for PNG exports
-- Playwright (headless chromium) for HTML→PNG
-- next-intl EN/ES, Aurora33 light/dark theme
+```text
+Install Artiline on my computer by following https://github.com/aurora33labs/artiline/blob/main/INSTALL.md step by step. Tell me what each command does before you run it, don't show my secrets in the chat, and when you finish open the app and help me create the first account.
+```
 
-## MVP features (core, OSS)
+## Install it by hand
 
-- Multi-tenant workspaces (path-based `/[workspace]/...`)
-- 4 visibility levels per artifact: `internal`, `internal_pw`, `public`, `public_pw`
-- Create/list/view artifacts (HTML, Markdown, code with syntax highlighting)
-- Email invitations (magic link)
-- Comments + emoji reactions
-- HTML → PNG export (marketing format)
-- View counter, TTL expiration
-- i18n EN/ES, light/dark theme
-
-## Edition model
-
-| Feature set | OSS (self-host) | Hosted Studio | Hosted Agency | Hosted Agency+ |
-|---|---|---|---|---|
-| Core features above | ✓ | ✓ | ✓ | ✓ |
-| Versioning + persistent URL | ✓ | ✓ | ✓ | ✓ |
-| Review mode | ✓ | ✓ | ✓ | ✓ |
-| Basic tracking | ✓ | ✓ | ✓ | ✓ |
-| Basic webhooks | ✓ | ✓ | ✓ | ✓ |
-| oEmbed embeds | ✓ | ✓ | ✓ | ✓ |
-| Activity log | ✓ | ✓ | ✓ | ✓ |
-| Search (Postgres FTS) | ✓ | ✓ | ✓ | ✓ |
-| Custom domain + white-label | — | — | ✓ | ✓ |
-| Advanced tracking (geo/dwell) | — | — | ✓ | ✓ |
-| Branded export | — | — | ✓ | ✓ |
-| Slack/Linear apps | — | — | ✓ | ✓ |
-| SSO/SAML | — | — | — | ✓ |
-| Extended audit retention | — | — | — | ✓ |
-| Automatic backups | — | — | — | ✓ |
-| Priority support + SLA | — | — | — | ✓ |
-
-A paid `LICENSE_KEY` on a self-hosted instance unlocks features by tier.
-
-## Local setup (Docker + dev server)
+You need [Docker](https://docs.docker.com/get-docker/), [Node.js](https://nodejs.org) 22 and [pnpm](https://pnpm.io/installation).
 
 ```bash
-# 1. Postgres
-docker compose up -d
-
-# 2. Environment
+git clone https://github.com/aurora33labs/artiline.git && cd artiline
+pnpm install
+docker compose up -d --wait                      # PostgreSQL
 cp .env.example .env.local
-# edit: AUTH_SECRET = `openssl rand -base64 32`
-# optional: RESEND_API_KEY (without it, magic links are logged to stdout)
-# optional: R2_* (without it, PNG export returns 503)
-
-# 3. Schema → DB
-pnpm db:push     # fast dev
-# or:
-pnpm db:migrate  # production / self-host
-
-# 4. Dev server
+echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env.local
+pnpm db:migrate
 pnpm dev
 ```
 
-Open http://localhost:1355.
+Open <http://localhost:1355> and create the first account. For a real server, follow [docs/self-hosting.md](docs/self-hosting.md).
 
-## Commands
+## What you can do
 
+- **Publish versions** and go back to an earlier one, always on the same link.
+- **Ask for a review** before a new version goes live.
+- **Receive comments and reactions** right on the delivery.
+- **Know when it was opened** with view counts and an activity log.
+- **Organize clients** in separate workspaces, with invitations.
+- **Connect it** with webhooks, oEmbed and MCP.
+- **Edit with AI**, if you add an OpenRouter key.
+
+![Who can open each artifact: internal, internal with password, public and public with password](docs/img/visibility.png)
+
+## Connect your AI
+
+Artiline has an MCP server, so Claude can create artifacts, publish versions and look them up. Open **Settings → MCP**, create a token and follow the instructions on that page. For Claude Code:
+
+```bash
+claude mcp add artiline --transport http "http://localhost:1355/api/mcp" --header "Authorization: Bearer artl_YOUR_TOKEN"
 ```
-pnpm dev              # dev server (port 1355)
-pnpm build            # production build
-pnpm start            # production start
-pnpm lint             # eslint + custom no-cloud-static-import rule
-pnpm db:generate      # generate checked-in SQL migration
-pnpm db:migrate       # apply migrations (self-host + prod)
-pnpm db:push          # push schema directly (dev only)
-pnpm db:studio        # Drizzle Studio GUI
-```
+
+## Documentation
+
+| I want to… | Read |
+|---|---|
+| Install it with an agent | [INSTALL.md](INSTALL.md) |
+| Publish it on a server, set up email or compare editions | [Self-hosting](docs/self-hosting.md) |
+| Understand the code and its commands | [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) |
+| Report a vulnerability | [SECURITY.md](SECURITY.md) |
+
+## Support the project
+
+If Artiline is useful to you, [buy us a coffee on Ko-fi](https://ko-fi.com/aurora33). It helps us keep the free edition going.
 
 ## License
 
-Artiline ships under **FSL-1.1-ALv2** (Functional Source License v1.1, Apache 2.0
-future license). Self-hosting is free. No third-party commercial hosting of
-Artiline for 2 years; after that each release converts to Apache 2.0. See
-[LICENSE](./LICENSE) and [LICENSE-APACHE-2.0](./LICENSE-APACHE-2.0).
-
-## Hosted SaaS
-
-Coming soon at **artiline.app** — Studio $29/mo, Agency $149/mo, Agency+ $499/mo.
-
-## Docs
-
-- [Self-hosting](./docs/self-hosting.md)
-- [Architecture](./docs/architecture.md)
-- [Contributing](./CONTRIBUTING.md)
-- [Security](./SECURITY.md)
-</content>
-</invoke>
+[FSL-1.1-ALv2](LICENSE) © [Aurora33](https://aurora33.org). Self-hosting is free. You can't offer Artiline as a competing commercial service; two years after its release, each version becomes [Apache 2.0](LICENSE-APACHE-2.0). Some advanced features need a paid license: see the [editions](docs/self-hosting.md#editions).
