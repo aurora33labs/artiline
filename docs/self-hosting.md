@@ -4,6 +4,8 @@ Artiline runs as a standard Next.js app plus a PostgreSQL database. Self-hosting
 the OSS edition is free and unlocks every **core** feature. Paid features are
 activated with a `LICENSE_KEY` (see [Activating paid features](#activating-paid-features)).
 
+To try it on your own computer, [INSTALL.md](../INSTALL.md) is shorter.
+
 ## Requirements
 
 - **Node 20+** and **pnpm** (or a container runtime to build the included `Dockerfile`)
@@ -14,14 +16,14 @@ activated with a `LICENSE_KEY` (see [Activating paid features](#activating-paid-
 ## Quick start (local / Docker Postgres)
 
 ```bash
-git clone <your-fork-or-release>
+git clone https://github.com/aurora33labs/artiline.git
 cd artiline
 pnpm install
 
 cp .env.example .env.local
 # set AUTH_SECRET (openssl rand -base64 32) and AUTH_URL
 
-docker compose up -d          # Postgres 16 on :5432
+docker compose up -d --wait   # Postgres 16 on :5432
 pnpm db:migrate               # apply checked-in migrations
 pnpm build && pnpm start      # production
 # or: pnpm dev                # http://localhost:1355
@@ -90,6 +92,22 @@ curl -X POST https://your-host/api/cron/prune-audit \
 Artiline ships with Resend. To use a different provider, replace the
 `sendVerificationRequest` implementation in `auth.ts`. Any SMTP transport works;
 the only requirement is delivering the magic-link URL to the recipient.
+
+## Editions
+
+| Feature set | OSS (self-host) | Hosted Studio | Hosted Agency | Hosted Agency+ |
+|---|---|---|---|---|
+| Workspaces, visibility, comments, versions | ✓ | ✓ | ✓ | ✓ |
+| Review mode, activity log, search | ✓ | ✓ | ✓ | ✓ |
+| Basic tracking, webhooks, oEmbed | ✓ | ✓ | ✓ | ✓ |
+| Custom domain + white-label | — | — | ✓ | ✓ |
+| Advanced tracking (geo/dwell) | — | — | ✓ | ✓ |
+| Branded export, Slack/Linear apps | — | — | ✓ | ✓ |
+| SSO/SAML, extended audit retention | — | — | — | ✓ |
+| Automatic backups, priority support + SLA | — | — | — | ✓ |
+
+The hosted service is coming soon at **artiline.app**: Studio $29/mo, Agency $149/mo, Agency+ $499/mo.
+A paid `LICENSE_KEY` unlocks features by tier on a self-hosted instance.
 
 ## Activating paid features
 
